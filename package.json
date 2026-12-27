@@ -1,0 +1,13 @@
+{
+  "name": "called-it",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Finds the wrong rule behind a student's answers and predicts the next wrong answer.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "test": "node --test test/*.test.js",
+    "experiment": "node scripts/experiment.js"
+  }
+}

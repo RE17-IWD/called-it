@@ -1,0 +1,81 @@
+{
+ "sessionsPerRule": 40,
+ "rules": 40,
+ "skills": 8,
+ "rows": [
+  {
+   "slipRate": 0,
+   "questions": "chosen",
+   "students": 1600,
+   "rightRule": 1,
+   "wrongRule": 0,
+   "avgQuestions": 2,
+   "nextAnswerCalled": 1
+  },
+  {
+   "slipRate": 0,
+   "questions": "random",
+   "students": 1600,
+   "rightRule": 0.990625,
+   "wrongRule": 0,
+   "avgQuestions": 2.299375,
+   "nextAnswerCalled": 1
+  },
+  {
+   "slipRate": 0.1,
+   "questions": "chosen",
+   "students": 1600,
+   "rightRule": 0.99625,
+   "wrongRule": 0,
+   "avgQuestions": 2.211875,
+   "nextAnswerCalled": 0.8989962358845671
+  },
+  {
+   "slipRate": 0.1,
+   "questions": "random",
+   "students": 1600,
+   "rightRule": 0.98625,
+   "wrongRule": 0,
+   "avgQuestions": 2.52375,
+   "nextAnswerCalled": 0.9043092522179975
+  },
+  {
+   "slipRate": 0.2,
+   "questions": "chosen",
+   "students": 1600,
+   "rightRule": 0.974375,
+   "wrongRule": 0.00125,
+   "avgQuestions": 2.455625,
+   "nextAnswerCalled": 0.8007687379884689
+  },
+  {
+   "slipRate": 0.2,
+   "questions": "random",
+   "students": 1600,
+   "rightRule": 0.95125,
+   "wrongRule": 0.003125,
+   "avgQuestions": 2.79125,
+   "nextAnswerCalled": 0.793713163064833
+  }
+ ],
+ "controls": [
+  {
+   "name": "knows it, slips 10% of the time",
+   "students": 1600,
+   "suspected": 0.00125,
+   "namedAfterSeal": 0
+  },
+  {
+   "name": "no rule: picks a different wrong rule every question",
+   "students": 1600,
+   "suspected": 0.8775,
+   "namedAfterSeal": 0.185625
+  },
+  {
+   "name": "no rule: random slips every time",
+   "students": 1600,
+   "suspected": 0.054375,
+   "namedAfterSeal": 0.009375
+  }
+ ]
+}
