@@ -9,11 +9,13 @@ const close = (a, b) => { const v = parseNumber(b); if (!v) return false; const 
 
 export async function makeTopic(call, topic, mistakes) {
   let note = '', last = '';
-  for (let round = 0; round < 2; round++) {
-    const d = await call(WRITER, TOPIC_SYSTEM, `Topic: ${topic || '(use the pasted mistakes)'}\n${mistakes ? `Problems the student got wrong, with their answers:\n${mistakes}\n` : ''}${note}`);
+  const start = Date.now();
+  for (let round = 0; round < 3 && Date.now() - start < 60000; round++) {
+    let d;
+    try { d = await call(WRITER, TOPIC_SYSTEM, `Topic: ${topic || '(use the pasted mistakes)'}\n${mistakes ? `Problems the student got wrong, with their answers:\n${mistakes}\n` : ''}${note}`); } catch (e) { if (round === 2 || !/JSON/.test(e.message)) throw e; last = e.message; continue; }
     if (d.unsupported) return { status: 422, body: { error: String(d.unsupported).slice(0, 240) } };
     let skill;
-    try { skill = buildSkill(d); } catch (e) { last = e.message; note = `\nYour last attempt was rejected: ${e.message}. Fix that.`; continue; }
+    try { skill = buildSkill(d); } catch (e) { last = e.message; note = `\nYour last attempt was rejected: ${e.message}. Fix that.`; console.warn('retry:', last); continue; }
     const ps = pool(skill, rng(99), 3);
     const got = await call(SOLVER, SOLVE_SYSTEM, ps.map((p, i) => `${i + 1}. ${skill.show(p)}${skill.unit ? ` (answer in ${skill.unit})` : ''}`).join('\n'));
     const bad = ps.findIndex((p, i) => !close(skill.solve(p), String(got.answers?.[i] ?? '')));

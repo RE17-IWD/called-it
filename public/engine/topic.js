@@ -27,8 +27,29 @@ function filler(tpl, vars) {
   return (p) => parts.map((f) => f(p)).join('');
 }
 
+// Models like names such as v0, t1 or T. Give every such value its own small letter, everywhere it is used.
+const FUNCS = new Set(['abs', 'floor', 'min', 'max', 'mod', 'gcd', 'lcm', 'and', 'or']);
+function shortNames(d) {
+  const names = Object.keys(d?.ranges ?? {});
+  if (!names.length || names.length > 6 || names.every((n) => VAR.test(n)) || !names.every((n) => /^[A-Za-z][A-Za-z0-9_]*$/.test(n) && !FUNCS.has(n))) return d;
+  const used = new Set(names.filter((n) => VAR.test(n))), map = {};
+  for (const n of names) {
+    if (VAR.test(n)) { map[n] = n; continue; }
+    const pick = [n[0].toLowerCase(), ...'abcdefghijklmnopqrstuvwxyz'].find((c) => !used.has(c));
+    used.add(pick); map[n] = pick;
+  }
+  const expr = (x) => (typeof x === 'string' ? x.replace(/[A-Za-z][A-Za-z0-9_]*/g, (w) => (Object.hasOwn(map, w) ? map[w] : w)) : x);
+  const words = (x) => (typeof x === 'string' ? x.replace(/\{[^{}]*\}/g, expr) : x);
+  const each = (x, f) => (Array.isArray(x) ? x.map(f) : f(x));
+  const keys = (o) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [Object.hasOwn(map, k) ? map[k] : k, v]));
+  return { ...d, ranges: keys(d.ranges), template: words(d.template), how: each(d.how, words), where: each(d.where, expr), correct: each(d.correct, expr),
+    bugs: Array.isArray(d.bugs) ? d.bugs.map((b) => ({ ...b, rule: each(b?.rule, expr) })) : d.bugs,
+    mine: Array.isArray(d.mine) ? d.mine.map((m) => ({ ...m, p: keys(m?.p) })) : d.mine };
+}
+
 // Data in, runnable skill out. Throws if the question itself is broken; drops wrong rules that don't work.
-export function buildSkill(input) {
+export function buildSkill(raw0) {
+  const input = shortNames(raw0);
   const d = { ...input, correct: bare(input?.correct ?? []), where: (Array.isArray(input?.where) ? input.where : []).map(cond) };
   const vars = Object.keys(d?.ranges ?? {});
   if (vars.length < 1 || vars.length > 6 || !vars.every((v) => VAR.test(v))) throw new Error('needs 1 to 6 single-letter values');

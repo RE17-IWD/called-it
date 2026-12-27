@@ -82,3 +82,10 @@ test('rounded decimals match the exact value', () => {
   assert.equal(readAnswer(s, hypotheses(s), p, ['1.44']), '13/9'); // adds-both on this problem
   assert.equal(readAnswer(s, hypotheses(s), p, ['nope']), null);
 });
+
+test('names like v0 and T are turned into single letters', () => {
+  const f = fixture(), swap = (x) => JSON.parse(JSON.stringify(x).replace(/\{u\}/g, '{v0}').replace(/\{t\}/g, '{T}').replace(/=u\*t/g, '=v0*T').replace(/=a\*t/g, '=a*T').replace(/"u\*t/g, '"v0*T').replace(/"\(u\+a\*t\)\*t/g, '"(v0+a*T)*T').replace(/a\*t/g, 'a*T').replace(/"u != a/g, '"v0 != a').replace(/"u":/g, '"v0":').replace(/"t":/g, '"T":'));
+  const a = buildSkill(f), b = buildSkill(swap(f));
+  assert.deepEqual(b.vars, ['v', 'a', 't']); assert.equal(b.bugs.length, a.bugs.length); assert.equal(b.solve({ v: 5, a: 4, t: 3 }), '33');
+  assert.deepEqual(b.mine[0].p, { v: 5, a: 4, t: 3 }); assert.match(b.clash({ v: 5, a: 4, t: 3 }, ['9']), /5 × 3 = 15/);
+});
